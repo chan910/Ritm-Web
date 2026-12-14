@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1C2733">
+  <title>Ритм — трекер привычек</title>
+  <script>
+    try {
+      if (JSON.parse(localStorage.getItem('ritm-habits-v1'))?.theme === 'night') {
+        document.documentElement.dataset.theme = 'night';
+        document.querySelector('meta[name="theme-color"]').content = '#111E1C';
+      }
+    } catch {}
+  </script>
+  <link rel="icon" type="image/png" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ритм">
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(console.error);
+  });
+}
+</script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#today" aria-label="Ритм, мой день">
+      <span class="brand-mark" data-icon="sprout"></span>
+      <span><strong>Ритм<span>.</span></strong><small>Трекер привычек</small></span>
+    </a>
+    <nav aria-label="Разделы приложения">
+      <span class="dock-indicator" aria-hidden="true"></span>
+      <a href="#today" data-route="today"><span data-icon="grid"></span>Сегодня</a>
+      <a href="#progress" data-route="progress"><span data-icon="target"></span>Прогресс</a>
+      <a href="#stats" data-route="stats"><span data-icon="chart"></span>Статистика</a>
+      <a href="#settings" data-route="settings"><span data-icon="settings"></span>Настройки</a>
+    </nav>
+    <button class="sidebar-reminder" id="sidebar-reminder" aria-label="Настроить ежедневное напоминание"></button>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="top-heading"><a href="#today" class="mobile-brand" aria-label="Ритм, мой день"><span data-icon="sprout"></span></a><div class="top-title" id="page-title">Мой день</div></div>
+      <div class="top-actions">
+        <time id="today-label"></time>
+        <button id="theme-switch" class="theme-switch" type="button" role="switch" aria-label="Ночная тема" aria-checked="false">
+          <span class="theme-track" aria-hidden="true">
+            <span class="theme-label theme-day" lang="en">merry<br>christmas</span>
+            <span class="theme-label theme-night" lang="en">merry<br>christmas</span>
+            <span class="theme-thumb"><span class="theme-sun" data-icon="sun"></span><span class="theme-moon" data-icon="moon"></span></span>
+          </span>
+        </button>
+        <a class="icon-button notification-button" href="#settings" aria-label="Настроить напоминание"><span data-icon="bell"></span></a>
+      </div>
+    </header>
+    <p class="storage-warning" id="storage-warning" role="alert" hidden>Браузер не смог сохранить изменения. Пока приложение открыто, их можно скачать в «Настройки» → «Скачать копию».</p>
+    <main id="main">
+      <div id="main-content"></div>
+      <div id="winter-layer"></div>
+    </main>
+  </div>
+
+  <dialog id="manage-dialog" aria-labelledby="manage-title">
+    <div class="dialog-header">
+      <h2 id="manage-title">Все привычки</h2>
+      <button class="icon-button" id="close-manage" type="button" aria-label="Закрыть список привычек"><span data-icon="x"></span></button>
+    </div>
+    <ul class="management-list" id="manage-list"></ul>
+  </dialog>
+
+  <dialog id="planning-dialog" aria-labelledby="planning-title">
+    <div class="dialog-header">
+      <h2 id="planning-title">План на день</h2>
+      <button class="icon-button" id="close-planning" type="button" aria-label="Закрыть планирование"><span data-icon="x"></span></button>
+    </div>
+    <div id="planning-list"></div>
+    <div class="dialog-actions">
+      <button class="primary-button" id="create-planned-habit" type="button"><span data-icon="plus"></span> Новая привычка</button>
+    </div>
+  </dialog>
+
+  <dialog id="habit-dialog" aria-labelledby="dialog-title">
+    <form id="habit-form">
+      <div class="dialog-header">
+        <h2 id="dialog-title">Новая привычка</h2>
+        <button class="icon-button" id="close-dialog" type="button" aria-label="Закрыть"><span data-icon="x"></span></button>
+      </div>
+      <label class="field">Название <input required maxlength="70" id="habit-name" placeholder="Например, читать 10 страниц"></label>
+      <label class="field">Описание <input maxlength="100" id="habit-detail" placeholder="Необязательно"></label>
+      <label class="field" id="habit-start-field">Дата начала <input id="habit-start" type="date"></label>
+      <fieldset class="form-section"><legend>Значок</legend><div class="icon-picker" id="icon-picker"></div></fieldset>
+      <div class="form-grid">
+        <label class="field">Расписание <select id="habit-schedule">
+          <option value="daily">Каждый день</option><option value="days">По дням недели</option><option value="weekly">Несколько раз в неделю</option><option value="once">Только в дату начала</option>
+        </select></label>
+        <label class="field">Как отмечать <select id="habit-type">
+          <option value="check">Галочкой</option><option value="counter">Счётчиком</option>
+        </select></label>
+      </div>
+      <fieldset class="form-section" id="habit-days-field" hidden><legend>Дни недели</legend><div id="habit-days" class="weekday-picker"></div>
+        <p id="days-error" role="alert" hidden>Выберите хотя бы один день.</p>
+      </fieldset>
+      <label class="field" id="habit-weekly-field" hidden>Сколько раз в неделю <input id="habit-weekly" inputmode="numeric" type="number" min="1" max="7" step="1" value="3"></label>
+      <div class="form-grid" id="habit-counter-fields" hidden>
+        <label class="field">Цель на день <input id="habit-goal" inputmode="numeric" type="number" min="1" max="9999" step="1" value="1"></label>
+        <label class="field">Единица <input id="habit-unit" maxlength="20" placeholder="Например, страницы"></label>
+      </div>
+      <label class="field">Время напоминания <input type="time" id="habit-reminder"></label>
+      <p class="form-note">В плановые дни, пока привычка не выполнена. Фоновая доставка включается в настройках.</p>
+      <label class="field pause-field" id="habit-pause-field" hidden>Пауза до (включительно) <input type="date" id="habit-pause"></label>
+      <button class="text-button" type="button" id="resume-habit" hidden>Снять паузу</button>
+      <div class="dialog-actions">
+        <button class="text-button delete-button" id="delete-habit" type="button">Удалить</button>
+        <button class="secondary-button" id="cancel-dialog" type="button">Отмена</button>
+        <button class="primary-button" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="count-dialog" aria-labelledby="count-title">
+    <form id="count-form">
+      <div class="dialog-header"><h2 id="count-title">Отметить количество</h2></div>
+      <label class="field"><span id="count-label">Количество</span><input id="count-value" inputmode="numeric" type="number" step="1" min="0" max="99999" required></label>
+      <div class="dialog-actions">
+        <button class="secondary-button" id="cancel-count" type="button">Отмена</button>
+        <button class="primary-button" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="restore-dialog" aria-labelledby="restore-title">
+    <div class="dialog-header"><h2 id="restore-title">Восстановить копию?</h2></div>
+    <p id="restore-description"></p>
+    <form method="dialog" class="dialog-actions">
+      <button class="secondary-button" value="cancel">Отмена</button>
+      <button class="primary-button" value="restore">Восстановить</button>
+    </form>
+  </dialog>
+  <input id="backup-file" type="file" accept=".json,application/json" hidden>
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <div class="dialog-header"><h2 id="delete-title">Удалить привычку?</h2></div>
+    <p>Привычка и все её отметки будут удалены.</p>
+    <form method="dialog" class="dialog-actions">
+      <button class="secondary-button" value="cancel">Отмена</button>
+      <button class="primary-button" value="delete">Удалить</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
