@@ -246,7 +246,7 @@ main { max-width: 1410px; margin: auto; padding: 29px 40px 45px; }
   overflow: hidden;
   color: #e9eef2;
   background-color: #1c2733;
-  background-image: linear-gradient(90deg, #1c2733 0%, #1c2733 21%, #1c2733eb 37%, #1c273335 61%, #1c273300 84%), url('/assets/journal-day.webp');
+  background-image: linear-gradient(90deg, #1c2733 0%, #1c2733 21%, #1c2733eb 37%, #1c273335 61%, #1c273300 84%), url('./assets/journal-day.webp');
   box-shadow: inset 0 0 0 1px #aebfce45;
   background-size: cover, 77% auto;
   background-position: center, right 49%;
@@ -739,7 +739,7 @@ legend { font-size: 12px; font-weight: 800; margin-bottom: 9px; padding: 0; }
 [data-theme='night'] .hero {
   color: var(--ink);
   background-color: #203733;
-  background-image: linear-gradient(90deg, #203733 3%, #203733 23%, #203733ed 39%, #20373340 60%, #111e1c00 83%), url('/assets/journal-festive.webp');
+  background-image: linear-gradient(90deg, #203733 3%, #203733 23%, #203733ed 39%, #20373340 60%, #111e1c00 83%), url('./assets/journal-festive.webp');
   box-shadow: inset 0 0 0 1px #d5dfd530;
 }
 [data-theme='night'] .hero-date { color: var(--ink); border-color: #d5dfd549; background: #d5dfd51c; }
