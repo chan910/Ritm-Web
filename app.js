@@ -343,7 +343,7 @@ function heroSnow() {
 }
 
 function winterOrnaments(style) {
-  const wreath = '<img class="winter-wreath" src="/assets/winter-wreath.webp" alt="" draggable="false">';
+  const wreath = '<img class="winter-wreath" src="./assets/winter-wreath.webp" alt="" draggable="false">';
   const balls = '<span class="winter-ball oxblood"></span><span class="winter-ball juniper"></span><span class="winter-ball tinsel"></span>';
   return `<span class="winter-ornaments ${style}" aria-hidden="true">${style !== 'baubles' ? wreath : ''}${style !== 'wreath' ? balls : ''}</span>`;
 }
@@ -593,7 +593,7 @@ function settings() {
 const mainContent = $('#main-content');
 const winterLayer = $('#winter-layer');
 winterLayer.innerHTML = `<div class="winter-decoration holiday-hero-decoration" data-winter-decoration="hero" hidden>
-    <img class="holiday-sprig" src="/assets/holiday-sprig.webp" alt="" draggable="false">
+    <img class="holiday-sprig" src="./assets/holiday-sprig.webp" alt="" draggable="false">
     <span class="holiday-sparkle holiday-sparkle-large" aria-hidden="true"></span>
     <span class="holiday-sparkle holiday-sparkle-small" aria-hidden="true"></span>
     <span class="holiday-greeting" lang="en">Merry Christmas</span>
