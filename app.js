@@ -112,7 +112,7 @@ function applyTheme() {
   document.documentElement.dataset.theme = night ? 'night' : 'day';
   document.querySelector('meta[name="theme-color"]').content = night ? '#111E1C' : '#1C2733';
   themeSwitch.setAttribute('aria-checked', String(night));
-  void native.call('theme', night ? 'night' : 'day').catch(() => {});
+  void native?.call?.('theme', night ? 'night' : 'day').catch(() => {});
 }
 
 themeSwitch.addEventListener('click', () => {
