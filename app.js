@@ -1153,5 +1153,5 @@ window.addEventListener('ritmforeground', () => {
   void refreshNativeNotifications().then(checkPageReminder);
 });
 void refreshNativeNotifications().then(checkPageReminder);
-void native.call('ready').catch(() => {});
+native?.call?.('ready').catch(() => {});
 setInterval(() => queueReminderSync(), 60000);
